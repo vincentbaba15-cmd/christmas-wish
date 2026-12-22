@@ -1,0 +1,2264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f4d3a">
+<meta name="description" content="Christmas Wish — make someone's Christmas a little more special with a personalised greeting you can share by link.">
+<title>Christmas Wish</title>
+
+<style>
+/* =========================================================
+   2. CSS VARIABLES & GLOBAL STYLING
+   ========================================================= */
+:root {
+  --green: #1f4d3a;
+  --green-deep: #143426;
+  --green-soft: #e7efe8;
+  --ivory: #fbf6ec;
+  --cream: #f3e9d6;
+  --paper-white: #fffdf8;
+  --gold: #c6a15b;
+  --gold-light: #e8d4a2;
+  --gold-dark: #8a6a2f;
+  --red: #a83236;
+  --ink: #26302b;
+  --muted: #5b665f;
+  --line: #e6dbc5;
+  --error: #a3262b;
+  --success: #1f6b45;
+
+  --radius: 18px;
+  --radius-sm: 12px;
+  --shadow: 0 10px 30px rgba(31, 77, 58, 0.10), 0 2px 6px rgba(31, 77, 58, 0.06);
+  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Noto Serif", "Times New Roman", serif;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--ink);
+  background-color: var(--ivory);
+  background-image:
+    radial-gradient(circle at 12% 0%, rgba(198, 161, 91, 0.16), transparent 42%),
+    radial-gradient(circle at 92% 18%, rgba(31, 77, 58, 0.08), transparent 38%),
+    radial-gradient(circle at 50% 110%, rgba(168, 50, 54, 0.06), transparent 45%);
+  background-attachment: fixed;
+  overflow-x: hidden;
+}
+
+[hidden] { display: none !important; }
+
+h1, h2, h3 { font-family: var(--font-serif); font-weight: 600; line-height: 1.2; margin: 0; color: var(--green-deep); }
+p { margin: 0; }
+button, input, textarea { font: inherit; color: inherit; }
+a { color: var(--green); }
+
+.sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0;
+}
+
+/* Visible keyboard focus everywhere */
+:focus { outline: none; }
+:focus-visible {
+  outline: 3px solid var(--gold-dark);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* ---------- Header / footer ---------- */
+.site-header {
+  display: flex;
+  justify-content: center;
+  padding: 1.1rem 1rem 0.25rem;
+  position: relative;
+  z-index: 2;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--green-deep);
+  padding: 0.25rem 0.5rem;
+}
+.brand svg { width: 22px; height: 22px; fill: var(--gold); }
+
+main {
+  flex: 1;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0.75rem 1rem 2rem;
+  position: relative;
+  z-index: 2;
+}
+
+.site-footer {
+  text-align: center;
+  padding: 1rem 1rem 1.5rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+  position: relative;
+  z-index: 2;
+}
+.site-footer .heart { color: var(--red); }
+
+/* ---------- Gentle snowfall (decorative) ---------- */
+.snow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+.snow span {
+  position: absolute;
+  top: -12px;
+  border-radius: 50%;
+  background: var(--gold-light);
+  opacity: 0;
+  animation: snowfall linear infinite;
+}
+@keyframes snowfall {
+  0%   { transform: translate3d(0, -10px, 0); opacity: 0; }
+  10%  { opacity: 0.7; }
+  90%  { opacity: 0.55; }
+  100% { transform: translate3d(var(--drift, 20px), 105vh, 0); opacity: 0; }
+}
+
+/* ---------- Typography helpers ---------- */
+.eyebrow {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-dark);
+}
+.lead { color: var(--muted); font-size: 1.02rem; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 50px;
+  padding: 0.75rem 1.4rem;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  font-weight: 650;
+  font-size: 1rem;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.btn svg { width: 20px; height: 20px; flex-shrink: 0; }
+.btn:active { transform: scale(0.98); }
+.btn-primary {
+  background: var(--green);
+  color: var(--ivory);
+  box-shadow: 0 6px 16px rgba(31, 77, 58, 0.25);
+}
+.btn-primary:hover { background: var(--green-deep); }
+.btn-primary svg { fill: var(--gold-light); }
+.btn-ghost {
+  background: transparent;
+  color: var(--green);
+  border-color: rgba(31, 77, 58, 0.35);
+}
+.btn-ghost:hover { background: var(--green-soft); }
+.btn-ghost svg { fill: currentColor; }
+.btn-lg { min-height: 56px; padding: 0.9rem 2rem; font-size: 1.08rem; }
+.btn-whatsapp { background: #1a7f4b; color: #fff; }
+.btn-whatsapp:hover { background: #136a3e; }
+.btn-whatsapp svg { fill: #fff; }
+.btn-text {
+  background: none;
+  border: none;
+  color: var(--green);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  padding: 0.5rem;
+  min-height: 44px;
+}
+
+/* ---------- Creator layout ---------- */
+.hero {
+  text-align: center;
+  padding: 0.75rem 0.25rem 1.25rem;
+}
+.hero h1 {
+  font-size: clamp(1.75rem, 7vw, 2.5rem);
+  margin: 0.4rem auto 0.6rem;
+  max-width: 18ch;
+}
+.hero .lead { max-width: 36ch; margin: 0 auto; }
+.hero-deco {
+  display: flex;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 0.9rem;
+}
+.hero-deco svg { width: 12px; height: 12px; fill: var(--gold); opacity: 0.8; }
+.hero-deco svg:nth-child(2) { width: 16px; height: 16px; fill: var(--red); opacity: 0.75; }
+
+/* Stepper */
+.stepper {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.35rem;
+  position: relative;
+}
+.stepper li { position: relative; }
+.stepper li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 17px;
+  left: calc(50% + 20px);
+  right: calc(-50% + 20px);
+  height: 2px;
+  background: var(--line);
+  border-radius: 2px;
+}
+.stepper li.is-done:not(:last-child)::after { background: var(--gold); }
+.step-btn {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  background: none;
+  border: none;
+  padding: 0.1rem 0;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.step-btn:disabled { cursor: default; opacity: 0.6; }
+.step-num {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--paper-white);
+  border: 2px solid var(--line);
+  font-size: 0.9rem;
+  font-weight: 700;
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+.stepper li.is-current .step-num { background: var(--green); border-color: var(--green); color: var(--ivory); }
+.stepper li.is-current .step-btn { color: var(--green-deep); }
+.stepper li.is-done .step-num { background: var(--gold-light); border-color: var(--gold); color: var(--green-deep); }
+
+/* Panel holding each step */
+.panel {
+  background: var(--paper-white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: clamp(1.25rem, 5vw, 2rem);
+}
+.step { animation: stepIn 0.4s var(--ease-out); }
+@keyframes stepIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.step-head { margin-bottom: 1.1rem; }
+.step-head h2 { font-size: clamp(1.35rem, 5vw, 1.65rem); }
+.step-head p { color: var(--muted); margin-top: 0.35rem; }
+.step-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: space-between;
+  margin-top: 1.5rem;
+}
+.step-actions .btn-primary { margin-left: auto; }
+
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend { padding: 0; }
+
+/* Theme picker cards */
+.theme-grid { display: grid; gap: 0.85rem; }
+.theme-option { display: block; cursor: pointer; position: relative; }
+.theme-option input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.theme-card {
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.95rem;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  position: relative;
+}
+.theme-option:hover .theme-card { border-color: var(--gold); }
+.theme-option input:checked + .theme-card {
+  border-color: var(--green);
+  background: var(--green-soft);
+  box-shadow: 0 6px 18px rgba(31, 77, 58, 0.12);
+}
+.theme-option input:focus-visible + .theme-card { outline: 3px solid var(--gold-dark); outline-offset: 3px; }
+.theme-thumb {
+  width: 84px; height: 72px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--ivory);
+}
+.theme-thumb svg { width: 74px; height: 62px; }
+.theme-card h3 { font-size: 1.12rem; }
+.theme-card p { font-size: 0.92rem; color: var(--muted); margin-top: 0.2rem; }
+.theme-check {
+  position: absolute;
+  top: 10px; right: 10px;
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: var(--green);
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.theme-check svg { width: 14px; height: 14px; fill: none; stroke: var(--ivory); stroke-width: 3; }
+.theme-option input:checked + .theme-card .theme-check { opacity: 1; transform: scale(1); }
+
+/* Form fields */
+.field { margin-bottom: 1.15rem; }
+.field label {
+  display: block;
+  font-weight: 650;
+  margin-bottom: 0.4rem;
+  color: var(--green-deep);
+}
+.field .hint { font-size: 0.88rem; color: var(--muted); margin: -0.15rem 0 0.45rem; }
+.field input,
+.field textarea {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  font-size: 1rem; /* 16px avoids zoom on mobile */
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.field textarea {
+  min-height: 160px;
+  resize: vertical;
+  line-height: 1.6;
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+}
+.field input::placeholder,
+.field textarea::placeholder { color: #8f978f; }
+.field input:focus-visible,
+.field textarea:focus-visible {
+  outline: none;
+  border-color: var(--green);
+  box-shadow: 0 0 0 4px rgba(198, 161, 91, 0.35);
+}
+.field.has-error input,
+.field.has-error textarea { border-color: var(--error); }
+.field-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.35rem;
+  font-size: 0.86rem;
+}
+.field-error {
+  color: var(--error);
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-top: 0.35rem;
+  min-height: 0;
+}
+.field-error:empty { display: none; }
+.char-count { color: var(--muted); margin-left: auto; white-space: nowrap; }
+.char-count.is-low { color: var(--red); font-weight: 650; }
+
+/* Preview stage controls */
+.option-label {
+  display: block;
+  font-weight: 650;
+  color: var(--green-deep);
+  margin-bottom: 0.5rem;
+  font-size: 0.95rem;
+}
+.chip-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.1rem; }
+.chip { position: relative; cursor: pointer; }
+.chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.chip span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 0.45rem 1rem;
+  border-radius: 999px;
+  border: 2px solid var(--line);
+  background: #fff;
+  font-size: 0.92rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+.chip input:checked + span { background: var(--green); border-color: var(--green); color: var(--ivory); }
+.chip input:focus-visible + span { outline: 3px solid var(--gold-dark); outline-offset: 3px; }
+
+.shape-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 1.2rem;
+}
+.shape-option { position: relative; cursor: pointer; }
+.shape-option input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.shape-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.6rem 0.2rem 0.5rem;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  font-size: 0.74rem;
+  font-weight: 650;
+  color: var(--muted);
+  transition: all 0.2s ease;
+  text-align: center;
+}
+.shape-tile svg { width: 30px; height: 30px; }
+.shape-tile svg * { fill: #d6c6a6; transition: fill 0.2s ease; }
+.shape-option:hover .shape-tile { border-color: var(--gold); }
+.shape-option input:checked + .shape-tile {
+  border-color: var(--green);
+  background: var(--green-soft);
+  color: var(--green-deep);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(31, 77, 58, 0.14);
+}
+.shape-option input:checked + .shape-tile svg * { fill: var(--red); }
+.shape-option input:focus-visible + .shape-tile { outline: 3px solid var(--gold-dark); outline-offset: 3px; }
+
+.preview-frame {
+  position: relative;
+  border-radius: var(--radius-sm);
+  background:
+    radial-gradient(circle at 50% 0%, rgba(198, 161, 91, 0.18), transparent 60%),
+    var(--ivory);
+  border: 1px dashed var(--gold-light);
+  padding: 1.25rem 0.75rem 1.5rem;
+  overflow: hidden;
+}
+.preview-badge {
+  position: absolute;
+  top: 0.6rem; left: 0.75rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold-dark);
+  z-index: 5;
+}
+.preview-tools { display: flex; justify-content: center; margin-top: 0.75rem; }
+
+/* Share stage */
+.share-summary {
+  background: var(--ivory);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 1rem;
+  margin-bottom: 1.25rem;
+  font-size: 0.95rem;
+}
+.share-summary dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 0.35rem 0.9rem; }
+.share-summary dt { color: var(--muted); }
+.share-summary dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.create-wrap { text-align: center; }
+.create-wrap .btn { width: 100%; max-width: 360px; }
+
+.share-result {
+  margin-top: 1.5rem;
+  padding: 1.25rem;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--gold-light);
+  background: linear-gradient(180deg, #fffaf0, #fff);
+  text-align: center;
+  animation: stepIn 0.45s var(--ease-out);
+}
+.share-result .ready-icon {
+  width: 52px; height: 52px;
+  margin: 0 auto 0.6rem;
+  border-radius: 50%;
+  background: var(--green);
+  display: grid;
+  place-items: center;
+}
+.share-result .ready-icon svg { width: 26px; height: 26px; fill: var(--gold-light); }
+.share-result h3 { font-size: 1.3rem; }
+.share-result > p { color: var(--muted); margin: 0.3rem 0 1rem; }
+.link-box { text-align: left; margin-bottom: 1rem; }
+.link-box label { display: block; font-size: 0.85rem; font-weight: 650; margin-bottom: 0.3rem; color: var(--green-deep); }
+.link-box input {
+  width: 100%;
+  padding: 0.75rem 0.9rem;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: var(--ivory);
+  font-size: 0.9rem;
+  color: var(--muted);
+  text-overflow: ellipsis;
+}
+.share-buttons { display: grid; gap: 0.65rem; }
+.copy-status { min-height: 1.5em; margin-top: 0.75rem; font-weight: 600; font-size: 0.95rem; }
+.copy-status.is-success { color: var(--success); }
+.copy-status.is-error { color: var(--error); }
+.share-extras {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 1rem;
+  margin-top: 0.5rem;
+}
+.share-extras a { font-weight: 600; text-underline-offset: 3px; padding: 0.5rem; display: inline-flex; align-items: center; min-height: 44px; }
+
+/* ---------- Recipient & fallback views ---------- */
+.recipient-view, .fallback-view { text-align: center; }
+.intro {
+  min-height: 68vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1rem;
+  padding: 1rem 0.5rem 2rem;
+}
+.intro h1 {
+  font-size: clamp(1.7rem, 7.5vw, 2.6rem);
+  max-width: 16ch;
+  font-style: italic;
+  font-weight: 500;
+}
+.intro .lead { max-width: 30ch; }
+.gift {
+  width: 132px;
+  height: 132px;
+  animation: giftFloat 3.2s ease-in-out infinite;
+  filter: drop-shadow(0 14px 18px rgba(31, 77, 58, 0.22));
+}
+@keyframes giftFloat {
+  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+  50% { transform: translateY(-8px) rotate(1.5deg); }
+}
+.intro.is-leaving { animation: introOut 0.4s ease-in forwards; }
+@keyframes introOut { to { opacity: 0; transform: scale(0.96) translateY(-8px); } }
+
+.reveal { padding: 0.5rem 0 1rem; }
+.reveal-after { margin-top: 1.75rem; animation: stepIn 0.6s var(--ease-out); }
+
+/* Referral invitation shown after the greeting is fully revealed */
+.referral-card {
+  position: relative;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 1.75rem 1.25rem 1.6rem;
+  text-align: center;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(198, 161, 91, 0.16), transparent 65%),
+    var(--paper-white);
+  border: 1px solid var(--gold-light);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.referral-card::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(198, 161, 91, 0.35);
+  border-radius: calc(var(--radius) - 6px);
+  pointer-events: none;
+}
+.referral-ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+}
+.referral-ornament span { width: 40px; height: 1px; background: var(--gold); }
+.referral-ornament svg { width: 20px; height: 20px; fill: var(--gold); }
+.referral-ornament svg.berry { width: 10px; height: 10px; fill: var(--red); }
+.referral-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.3rem, 5.4vw, 1.6rem);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--green-deep);
+  max-width: 22ch;
+  margin: 0 auto 0.5rem;
+}
+.referral-text { color: var(--muted); max-width: 34ch; margin: 0 auto 1.25rem; }
+.btn-referral {
+  position: relative;
+  width: 100%;
+  max-width: 380px;
+  min-height: 56px;
+  padding: 0.85rem 1.1rem;
+  font-size: 1.02rem;
+  white-space: nowrap;
+  background: linear-gradient(180deg, #245a44, var(--green));
+  color: var(--ivory);
+  border-color: var(--gold);
+  box-shadow: 0 8px 20px rgba(31, 77, 58, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.btn-referral:hover { background: var(--green-deep); box-shadow: 0 10px 24px rgba(31, 77, 58, 0.32); }
+.btn-referral svg { fill: var(--gold-light); }
+@media (max-width: 380px) {
+  .referral-card { padding-left: 0.9rem; padding-right: 0.9rem; }
+  .btn-referral { font-size: 0.96rem; padding-left: 0.9rem; padding-right: 0.9rem; gap: 0.4rem; }
+}
+@media (max-width: 330px) {
+  .btn-referral { white-space: normal; }
+}
+
+.fallback-card { margin-top: 2rem; }
+.fallback-card svg { width: 84px; height: 84px; margin: 0 auto 1rem; display: block; }
+.fallback-card h1 { font-size: clamp(1.5rem, 6vw, 2rem); margin-bottom: 0.6rem; }
+.fallback-card p { color: var(--muted); max-width: 38ch; margin: 0 auto 1.4rem; }
+
+/* =========================================================
+   3. THEME STYLING  (colours used by the greeting component)
+   ========================================================= */
+.wish {
+  /* Defaults = Classic */
+  --cover: #1f4d3a;
+  --cover-2: #173e2e;
+  --cover-3: #2a5f48;
+  --cover-stroke: #d4b77c;
+  --trim: #d4b77c;
+  --seal: #c6a15b;
+  --seal-light: #ecd9a8;
+  --seal-icon: #1f4d3a;
+  --paper: #fffaf0;
+  --letter-ink: #24332b;
+  --accent: #1f4d3a;
+  --caption: #1f4d3a;
+}
+.wish[data-theme="warm"] {
+  --cover: #f2e0c9;
+  --cover-2: #e6cdae;
+  --cover-3: #f7ebda;
+  --cover-stroke: #a83236;
+  --trim: #c6a15b;
+  --seal: #a83236;
+  --seal-light: #d0656a;
+  --seal-icon: #fbe9d3;
+  --paper: #fffbf4;
+  --letter-ink: #3a2b26;
+  --accent: #a83236;
+  --caption: #8a2a2e;
+}
+.wish[data-theme="fun"] {
+  --cover: #d6404d;
+  --cover-2: #b4323e;
+  --cover-3: #e45f6a;
+  --cover-stroke: #f6c945;
+  --trim: #f6c945;
+  --seal: #f6c945;
+  --seal-light: #fff0b3;
+  --seal-icon: #b4323e;
+  --paper: #fffdf7;
+  --letter-ink: #2a2f3a;
+  --accent: #17796a;
+  --caption: #17796a;
+}
+/* Fun & Cheerful: each shape gets its own playful colour */
+.wish[data-theme="fun"][data-shape="rectangle"] { --cover: #1f8a78; --cover-2: #176a5c; --cover-3: #2da38f; }
+.wish[data-theme="fun"][data-shape="heart"]     { --cover: #e0526a; --cover-2: #c03f56; --cover-3: #ec7186; }
+.wish[data-theme="fun"][data-shape="circle"]    { --cover: #2f5fa7; --cover-2: #244b86; --cover-3: #4877c0; }
+.wish[data-theme="fun"][data-shape="triangle"]  { --cover: #e8873a; --cover-2: #c96f27; --cover-3: #f19f5c; }
+
+.wish[data-theme="fun"] .confetti {
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, 0.45) 2px, transparent 2.6px),
+    radial-gradient(circle, rgba(246, 201, 69, 0.75) 2px, transparent 2.6px);
+  background-size: 22px 22px, 30px 30px;
+  background-position: 0 0, 11px 15px;
+}
+
+/* ---------- The letter (always a readable rectangle) ---------- */
+.wish {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-items: start;
+  width: 100%;
+  margin: 0 auto;
+}
+.wish > .wish-cover,
+.wish > .wish-letter { grid-area: 1 / 1; }
+
+.wish-letter {
+  display: none;
+  position: relative;
+  width: min(100%, 520px);
+  background: var(--paper);
+  color: var(--letter-ink);
+  border-radius: 6px;
+  padding: clamp(2.1rem, 7vw, 2.9rem) clamp(1.6rem, 6vw, 2.6rem);
+  box-shadow: 0 20px 40px rgba(20, 40, 30, 0.16), 0 2px 6px rgba(0, 0, 0, 0.06);
+  text-align: left;
+}
+.wish-letter::before,
+.wish-letter::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  border-radius: 3px;
+}
+.wish-letter:focus { outline: none; }
+.wish-letter:focus-visible { outline: 3px solid var(--gold-dark); outline-offset: 4px; }
+
+.letter-ornament { display: flex; justify-content: center; margin-bottom: 1rem; }
+.letter-ornament svg { height: 26px; width: auto; }
+.letter-greeting {
+  font-family: var(--font-serif);
+  font-size: clamp(1.4rem, 5.5vw, 1.75rem);
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 0.9rem;
+  overflow-wrap: anywhere;
+}
+.letter-message {
+  font-family: var(--font-serif);
+  font-size: clamp(1.04rem, 4vw, 1.14rem);
+  line-height: 1.75;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  margin-bottom: 1.4rem;
+}
+.letter-message.is-placeholder,
+.letter-sender.is-placeholder { opacity: 0.5; font-style: italic; }
+.letter-closing {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.1rem;
+  color: var(--accent);
+  margin-bottom: 1.1rem;
+}
+.letter-signoff { font-size: 0.92rem; color: var(--muted); }
+.letter-sender {
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* Classic letter: double gold rule */
+.wish[data-theme="classic"] .wish-letter::before { inset: 10px; border: 1px solid var(--trim); }
+.wish[data-theme="classic"] .wish-letter::after  { inset: 15px; border: 1px solid rgba(212, 183, 124, 0.45); }
+.wish[data-theme="classic"] .letter-ornament svg .o-line { stroke: var(--trim); }
+.wish[data-theme="classic"] .letter-ornament svg .o-star { fill: var(--trim); }
+
+/* Warm letter: soft stitched border and blush corner */
+.wish[data-theme="warm"] .wish-letter {
+  border-radius: 12px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(168, 50, 54, 0.07), transparent 40%),
+    radial-gradient(circle at 0% 100%, rgba(198, 161, 91, 0.12), transparent 45%),
+    var(--paper);
+}
+.wish[data-theme="warm"] .wish-letter::before { inset: 10px; border: 1.5px dashed rgba(168, 50, 54, 0.32); border-radius: 8px; }
+.wish[data-theme="warm"] .letter-ornament svg .o-heart { fill: var(--red); }
+.wish[data-theme="warm"] .letter-ornament svg .o-line { stroke: var(--gold); }
+
+/* Fun letter: candy-cane stripe and bright border */
+.wish[data-theme="fun"] .wish-letter {
+  border-radius: 16px;
+  border: 2px solid var(--trim);
+  overflow: hidden;
+}
+.wish[data-theme="fun"] .wish-letter::before {
+  top: 0; left: 0; right: 0;
+  height: 10px;
+  border-radius: 0;
+  background: repeating-linear-gradient(-45deg, #d6404d 0 10px, #fff 10px 20px, #1f8a78 20px 30px, #fff 30px 40px);
+}
+
+/* Celebration sparkles shown when the letter appears */
+.wish-sparkles { position: absolute; inset: 0; pointer-events: none; display: none; z-index: 3; }
+.wish.is-open .wish-sparkles { display: block; }
+.wish-sparkles span {
+  position: absolute;
+  width: 14px; height: 14px;
+  background: var(--trim);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  opacity: 0;
+  animation: sparkle 1.3s ease-out forwards;
+}
+.wish-sparkles span:nth-child(1) { top: -6px;  left: 8%;  animation-delay: 0.05s; }
+.wish-sparkles span:nth-child(2) { top: 2%;    right: 6%; animation-delay: 0.15s; width: 18px; height: 18px; }
+.wish-sparkles span:nth-child(3) { top: 30%;   left: -4px; animation-delay: 0.3s; background: var(--red); width: 10px; height: 10px; }
+.wish-sparkles span:nth-child(4) { top: 46%;   right: -6px; animation-delay: 0.22s; }
+.wish-sparkles span:nth-child(5) { bottom: 8%; left: 4%;  animation-delay: 0.4s; width: 10px; height: 10px; }
+.wish-sparkles span:nth-child(6) { bottom: -6px; right: 14%; animation-delay: 0.1s; background: var(--red); }
+@keyframes sparkle {
+  0%   { opacity: 0; transform: scale(0.2) rotate(0deg); }
+  35%  { opacity: 1; transform: scale(1.15) rotate(45deg); }
+  100% { opacity: 0; transform: scale(0.6) rotate(90deg); }
+}
+
+/* =========================================================
+   4. SHAPE STYLING  (one reusable reveal system)
+   States:  (none) = closed cover | .is-opening = cover animates
+            .is-open = cover removed, letter shown
+   ========================================================= */
+.wish-cover {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.5rem 0 0.5rem;
+  position: relative;
+  z-index: 2;
+}
+.wish[data-shape="square"] .wish-cover,
+.wish[data-shape="rectangle"] .wish-cover { padding-top: 5.5rem; }
+.wish[data-shape="square"] .wish-cover { padding-top: 6.5rem; }
+.wish.is-open .wish-cover { display: none; }
+.wish.is-open .wish-letter {
+  display: block;
+  animation: letterIn 0.75s var(--ease-out) both;
+}
+@keyframes letterIn {
+  from { opacity: 0; transform: translateY(22px) scale(0.93); }
+  to   { opacity: 1; transform: none; }
+}
+.wish.is-opening .wish-cover { animation: coverOut 0.38s ease-in 1.05s forwards; }
+@keyframes coverOut { to { opacity: 0; transform: translateY(-8px) scale(1.05); } }
+
+.cover-caption {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.15rem;
+  color: var(--caption);
+  max-width: 24ch;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.cover-art { position: relative; width: 100%; display: flex; justify-content: center; }
+
+/* ----- Square & Rectangle: traditional envelope ----- */
+.env {
+  position: relative;
+  width: min(310px, 92%);
+  aspect-ratio: 3 / 2;
+  perspective: 900px;
+}
+.wish[data-shape="square"] .env { width: min(240px, 78%); aspect-ratio: 1 / 1; }
+.env-back {
+  position: absolute; inset: 0;
+  background: var(--cover-2);
+  border-radius: 8px;
+  box-shadow: 0 16px 28px rgba(20, 40, 30, 0.22);
+}
+.env-paper {
+  position: absolute;
+  left: 9%; right: 9%; top: 7%;
+  height: 80%;
+  z-index: 1;
+  border-radius: 4px;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 13px, rgba(0, 0, 0, 0.06) 13px 14px) 0 34px / 100% 100% no-repeat,
+    var(--paper);
+  display: flex;
+  justify-content: center;
+  padding-top: 9px;
+}
+.env-paper svg { width: 18px; height: 18px; fill: var(--trim); }
+.env-front {
+  position: absolute; inset: 0;
+  z-index: 2;
+  background-color: var(--cover);
+  border-radius: 8px;
+  clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
+}
+.env-flap {
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 60%;
+  z-index: 3;
+  background-color: var(--cover-3);
+  border-radius: 8px 8px 0 0;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: 50% 0;
+}
+.env-front svg, .env-flap svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.env-front path, .env-flap path { fill: none; stroke: var(--trim); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.env-seal {
+  position: absolute;
+  left: 50%; top: 60%;
+  width: clamp(42px, 19%, 60px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--seal-light), var(--seal) 70%);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25), inset 0 0 0 3px rgba(255, 255, 255, 0.25);
+  display: grid;
+  place-items: center;
+}
+.env-seal svg { width: 55%; height: 55%; fill: var(--seal-icon); }
+
+.wish.is-opening .env-seal  { animation: sealOut 0.3s ease-in forwards; }
+.wish.is-opening .env-flap  { animation: flapOpen 0.55s cubic-bezier(0.5, 0, 0.3, 1) 0.2s forwards; }
+.wish.is-opening .env-paper { animation: paperRise 0.5s var(--ease-out) 0.62s forwards; }
+@keyframes sealOut { to { transform: translate(-50%, -50%) scale(0) rotate(90deg); opacity: 0; } }
+@keyframes flapOpen {
+  0%   { transform: rotateX(0deg);   z-index: 3; }
+  49%  { z-index: 3; }
+  50%  { z-index: 0; }
+  100% { transform: rotateX(180deg); z-index: 0; }
+}
+@keyframes paperRise { to { transform: translateY(-46%); } }
+
+/* ----- Heart: two halves part like an opening locket ----- */
+.heart-cover {
+  width: min(240px, 80%);
+  aspect-ratio: 220 / 205;
+  filter: drop-shadow(0 14px 20px rgba(20, 40, 30, 0.22));
+}
+.heart-cover svg { width: 100%; height: 100%; overflow: visible; }
+.heart-half path {
+  fill: var(--cover);
+  stroke: var(--cover-stroke);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+.heart-half .heart-dots circle { fill: var(--trim); opacity: 0.85; }
+.heart-left  { transform-box: fill-box; transform-origin: 100% 100%; }
+.heart-right { transform-box: fill-box; transform-origin: 0% 100%; }
+.heart-paper rect { fill: var(--paper); }
+.heart-paper .hp-line { stroke: rgba(0, 0, 0, 0.08); stroke-width: 2; }
+.heart-paper .hp-heart { fill: var(--red); }
+.heart-paper { transform-box: fill-box; transform-origin: 50% 100%; }
+.heart-seal { transform-box: fill-box; transform-origin: 50% 50%; }
+.heart-seal circle { fill: var(--seal); stroke: rgba(255, 255, 255, 0.35); stroke-width: 2; }
+.heart-seal path { fill: var(--seal-icon); }
+
+.wish.is-opening .heart-seal  { animation: popOut 0.3s ease-in forwards; }
+.wish.is-opening .heart-left  { animation: heartLeft 0.7s cubic-bezier(0.5, 0, 0.3, 1) 0.22s forwards; }
+.wish.is-opening .heart-right { animation: heartRight 0.7s cubic-bezier(0.5, 0, 0.3, 1) 0.22s forwards; }
+.wish.is-opening .heart-paper { animation: heartPaper 0.55s var(--ease-out) 0.5s forwards; }
+@keyframes popOut { to { transform: scale(0); opacity: 0; } }
+@keyframes heartLeft  { to { transform: translate(-18px, 4px) rotate(-34deg); } }
+@keyframes heartRight { to { transform: translate(18px, 4px) rotate(34deg); } }
+@keyframes heartPaper { to { transform: translateY(-34px) scale(1.12); } }
+
+/* ----- Circle: a decorative disc whose halves slide apart ----- */
+.orb {
+  position: relative;
+  width: min(230px, 76%);
+  aspect-ratio: 1;
+  filter: drop-shadow(0 14px 20px rgba(20, 40, 30, 0.22));
+}
+.orb-inner {
+  position: absolute;
+  inset: 9%;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--paper) 55%, var(--gold-light));
+  display: grid;
+  place-items: center;
+}
+.orb-inner svg { width: 34%; height: 34%; fill: var(--trim); }
+.orb-half {
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 50%;
+  overflow: hidden;
+  background-color: var(--cover);
+}
+.orb-left  { left: 0;  border-radius: 999px 0 0 999px; box-shadow: inset 3px 0 0 var(--cover-stroke), inset 0 3px 0 var(--cover-stroke), inset 0 -3px 0 var(--cover-stroke); }
+.orb-right { right: 0; border-radius: 0 999px 999px 0; box-shadow: inset -3px 0 0 var(--cover-stroke), inset 0 3px 0 var(--cover-stroke), inset 0 -3px 0 var(--cover-stroke); }
+.orb-half::after {
+  content: "";
+  position: absolute;
+  top: 10%; bottom: 10%;
+  width: 160%;
+  border-radius: 50%;
+  border: 1.5px dashed var(--trim);
+  opacity: 0.85;
+}
+.orb-left::after  { left: 20%; }
+.orb-right::after { right: 20%; }
+.orb-medal {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 30%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--seal-light), var(--seal) 70%);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25), inset 0 0 0 3px rgba(255, 255, 255, 0.3);
+  display: grid;
+  place-items: center;
+  z-index: 2;
+}
+.orb-medal svg { width: 55%; height: 55%; fill: var(--seal-icon); }
+
+.wish.is-opening .orb-medal { animation: medalOut 0.42s ease-in forwards; }
+.wish.is-opening .orb-left  { animation: orbLeft 0.62s cubic-bezier(0.5, 0, 0.3, 1) 0.32s forwards; }
+.wish.is-opening .orb-right { animation: orbRight 0.62s cubic-bezier(0.5, 0, 0.3, 1) 0.32s forwards; }
+.wish.is-opening .orb-inner { animation: orbGlow 0.6s ease-out 0.5s forwards; }
+@keyframes medalOut { to { transform: translate(-50%, -50%) rotate(200deg) scale(0); opacity: 0; } }
+@keyframes orbLeft  { to { transform: translateX(-62%) rotate(-14deg); } }
+@keyframes orbRight { to { transform: translateX(62%) rotate(14deg); } }
+@keyframes orbGlow  { to { transform: scale(1.12); box-shadow: 0 0 40px rgba(232, 212, 162, 0.9); } }
+
+/* ----- Triangle: a folded paper card that unfolds ----- */
+.tri {
+  position: relative;
+  width: min(260px, 84%);
+  aspect-ratio: 1 / 0.88;
+  perspective: 900px;
+}
+.tri svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.tri-base { position: absolute; inset: 0; filter: drop-shadow(0 14px 18px rgba(20, 40, 30, 0.22)); }
+.tri-base polygon { fill: var(--paper); stroke: var(--trim); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.tri-base .tri-star {
+  position: absolute;
+  left: 50%; top: 58%;
+  width: 22%;
+  transform: translate(-50%, -50%);
+}
+.tri-base .tri-star svg { position: static; width: 100%; height: auto; fill: var(--trim); }
+.tri-flap { position: absolute; inset: 0; transform-origin: 50% 100%; }
+.tri-flap .tri-face { fill: var(--cover); stroke: var(--cover-stroke); stroke-width: 2.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.tri-flap .tri-trim { fill: none; stroke: var(--trim); stroke-width: 1.5; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
+.tri-flap .tri-fold { stroke: rgba(255, 255, 255, 0.25); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.tri-flap .tri-flap-star {
+  position: absolute;
+  left: 50%; top: 62%;
+  width: 20%;
+  transform: translate(-50%, -50%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--seal-light), var(--seal) 70%);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22);
+  display: grid;
+  place-items: center;
+}
+.tri-flap .tri-flap-star svg { position: static; width: 58%; height: 58%; fill: var(--seal-icon); }
+
+.wish.is-opening .tri-flap { animation: triUnfold 0.8s cubic-bezier(0.45, 0, 0.25, 1) 0.12s forwards; }
+.wish.is-opening .tri-base { animation: triLift 0.5s var(--ease-out) 0.6s forwards; }
+@keyframes triUnfold {
+  0%   { transform: rotateX(0deg); }
+  25%  { transform: rotateX(-18deg); }
+  100% { transform: rotateX(-178deg); opacity: 0.85; }
+}
+@keyframes triLift { to { transform: translateY(-10px) scale(1.06); } }
+
+/* =========================================================
+   5. RESPONSIVE STYLING
+   ========================================================= */
+@media (max-width: 360px) {
+  main { padding-left: 0.7rem; padding-right: 0.7rem; }
+  .theme-card { grid-template-columns: 64px 1fr; gap: 0.75rem; padding: 0.8rem; }
+  .theme-thumb { width: 64px; height: 58px; }
+  .theme-thumb svg { width: 56px; height: 48px; }
+  .shape-tile { font-size: 0.66rem; }
+  .shape-tile svg { width: 24px; height: 24px; }
+  .step-btn { font-size: 0.7rem; }
+  .step-actions .btn { padding-left: 1rem; padding-right: 1rem; }
+}
+
+@media (max-width: 480px) {
+  .step-actions { flex-direction: column-reverse; }
+  .step-actions .btn { width: 100%; }
+  .step-actions .btn-primary { margin-left: 0; }
+}
+
+@media (min-width: 560px) {
+  .share-buttons { grid-template-columns: 1fr 1fr; }
+}
+
+@media (min-width: 720px) {
+  main { padding-top: 1.5rem; }
+  .hero { padding-bottom: 1.75rem; }
+  .theme-grid { grid-template-columns: repeat(3, 1fr); }
+  .theme-card {
+    grid-template-columns: 1fr;
+    text-align: center;
+    padding: 1.25rem 1rem;
+    height: 100%;
+    align-content: start;
+  }
+  .theme-thumb { width: 100%; height: 96px; }
+  .theme-thumb svg { width: 96px; height: 80px; }
+  .shape-tile { font-size: 0.82rem; }
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .snow { display: none; }
+  .gift { animation: none !important; }
+  .wish-sparkles { display: none !important; }
+}
+</style>
+</head>
+
+<body>
+<!-- =========================================================
+     1. HTML STRUCTURE
+     ========================================================= -->
+<div class="snow" id="snow" aria-hidden="true"></div>
+
+<header class="site-header">
+  <a class="brand" id="brandLink" href="./">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.8-6.2 3.8 1.6-7L2 9.2l7.1-.6z"/></svg>
+    <span>Christmas Wish</span>
+  </a>
+</header>
+
+<main id="main">
+
+  <!-- ===================== CREATOR ===================== -->
+  <section id="creatorView" class="creator-view" aria-labelledby="creatorTitle" hidden>
+    <div class="hero">
+      <p class="eyebrow">A little festive surprise</p>
+      <h1 id="creatorTitle">Make someone's Christmas a little more special.</h1>
+      <p class="lead">Write a heartfelt note, wrap it in a festive design, and send it with a single link.</p>
+      <div class="hero-deco" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.8-6.2 3.8 1.6-7L2 9.2l7.1-.6z"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/></svg>
+      </div>
+    </div>
+
+    <nav aria-label="Greeting progress">
+      <ol class="stepper" id="stepper">
+        <li data-step="1"><button type="button" class="step-btn" data-goto="1"><span class="step-num">1</span><span>Style</span></button></li>
+        <li data-step="2"><button type="button" class="step-btn" data-goto="2"><span class="step-num">2</span><span>Write</span></button></li>
+        <li data-step="3"><button type="button" class="step-btn" data-goto="3"><span class="step-num">3</span><span>Preview</span></button></li>
+        <li data-step="4"><button type="button" class="step-btn" data-goto="4"><span class="step-num">4</span><span>Share</span></button></li>
+      </ol>
+    </nav>
+
+    <form id="wishForm" class="panel" novalidate autocomplete="off">
+
+      <!-- Stage 1: choose a greeting style -->
+      <section class="step" data-step="1" aria-labelledby="step1Title">
+        <div class="step-head">
+          <h2 id="step1Title" tabindex="-1">Choose a greeting style</h2>
+          <p>Pick the feeling you'd like your wish to carry.</p>
+        </div>
+        <fieldset class="theme-grid">
+          <legend class="sr-only">Greeting style</legend>
+
+          <label class="theme-option">
+            <input type="radio" name="theme" value="classic" checked>
+            <span class="theme-card">
+              <span class="theme-thumb" aria-hidden="true">
+                <svg viewBox="0 0 80 64">
+                  <rect x="6" y="12" width="68" height="44" rx="4" fill="#1f4d3a"/>
+                  <path d="M6 14 L40 38 L74 14" fill="#2a5f48" stroke="#d4b77c" stroke-width="1.5"/>
+                  <circle cx="40" cy="38" r="7" fill="#c6a15b"/>
+                  <path d="M40 33.5l1.3 2.9 3.1.3-2.4 2.1.7 3.1-2.7-1.6-2.7 1.6.7-3.1-2.4-2.1 3.1-.3z" fill="#1f4d3a"/>
+                </svg>
+              </span>
+              <span>
+                <h3>Classic Christmas</h3>
+                <p>Timeless forest green, cream and gold, sealed in a traditional envelope.</p>
+              </span>
+              <span class="theme-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            </span>
+          </label>
+
+          <label class="theme-option">
+            <input type="radio" name="theme" value="warm">
+            <span class="theme-card">
+              <span class="theme-thumb" aria-hidden="true">
+                <svg viewBox="0 0 80 64">
+                  <path d="M40 58 C22 46 10 36 10 24 C10 15 17 8 25 8 C31 8 36 11 40 17 C44 11 49 8 55 8 C63 8 70 15 70 24 C70 36 58 46 40 58Z" fill="#f2e0c9" stroke="#a83236" stroke-width="2"/>
+                  <circle cx="40" cy="30" r="6" fill="#a83236"/>
+                  <circle cx="24" cy="22" r="1.6" fill="#c6a15b"/><circle cx="56" cy="22" r="1.6" fill="#c6a15b"/>
+                </svg>
+              </span>
+              <span>
+                <h3>Warm &amp; Heartfelt</h3>
+                <p>Soft cream paper with gentle red and gold, folded into a heart.</p>
+              </span>
+              <span class="theme-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            </span>
+          </label>
+
+          <label class="theme-option">
+            <input type="radio" name="theme" value="fun">
+            <span class="theme-card">
+              <span class="theme-thumb" aria-hidden="true">
+                <svg viewBox="0 0 80 64">
+                  <rect x="8" y="30" width="22" height="22" rx="3" fill="#d6404d"/>
+                  <circle cx="57" cy="40" r="12" fill="#2f5fa7"/>
+                  <path d="M40 6 L54 28 L26 28Z" fill="#e8873a"/>
+                  <circle cx="16" cy="14" r="2" fill="#f6c945"/><circle cx="66" cy="14" r="2.4" fill="#1f8a78"/><circle cx="40" cy="54" r="2" fill="#f6c945"/>
+                </svg>
+              </span>
+              <span>
+                <h3>Fun &amp; Cheerful</h3>
+                <p>Bright and playful, with five shapes to choose from.</p>
+              </span>
+              <span class="theme-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            </span>
+          </label>
+        </fieldset>
+
+        <div class="step-actions">
+          <button type="button" class="btn btn-primary" data-next>Continue
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.2 5.3l6.7 6.7-6.7 6.7-1.4-1.4 4.3-4.3H4v-2h12.1l-4.3-4.3z"/></svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- Stage 2: write the greeting -->
+      <section class="step" data-step="2" aria-labelledby="step2Title" hidden>
+        <div class="step-head">
+          <h2 id="step2Title" tabindex="-1">Write your greeting</h2>
+          <p>A few honest words go a long way.</p>
+        </div>
+
+        <div class="field" id="recipientField">
+          <label for="recipientName">Who is this wish for?</label>
+          <input id="recipientName" name="recipient" type="text" maxlength="40" autocomplete="off" autocapitalize="words"
+                 placeholder="e.g. Grandma Ada" aria-describedby="recipientError" required>
+          <p class="field-error" id="recipientError" aria-live="polite"></p>
+        </div>
+
+        <div class="field" id="senderField">
+          <label for="senderName">Your name</label>
+          <input id="senderName" name="sender" type="text" maxlength="40" autocomplete="given-name" autocapitalize="words"
+                 placeholder="e.g. Tobi" aria-describedby="senderError" required>
+          <p class="field-error" id="senderError" aria-live="polite"></p>
+        </div>
+
+        <div class="field" id="messageField">
+          <label for="messageText">Your personal message</label>
+          <p class="hint" id="messageHint">Share a memory, a thank-you, or a hope for the new year.</p>
+          <textarea id="messageText" name="message" maxlength="400" rows="6"
+                    placeholder="Thank you for every laugh this year. I hope your Christmas is full of warmth, good food and the people you love…"
+                    aria-describedby="messageHint messageCount messageError" required></textarea>
+          <div class="field-meta">
+            <p class="field-error" id="messageError" aria-live="polite"></p>
+            <p class="char-count" id="messageCount">400 characters left</p>
+          </div>
+        </div>
+
+        <div class="step-actions">
+          <button type="button" class="btn btn-ghost" data-prev>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.8 5.3L4.1 12l6.7 6.7 1.4-1.4L7.9 13H20v-2H7.9l4.3-4.3z"/></svg>
+            Back
+          </button>
+          <button type="button" class="btn btn-primary" data-next>Preview my wish
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.2 5.3l6.7 6.7-6.7 6.7-1.4-1.4 4.3-4.3H4v-2h12.1l-4.3-4.3z"/></svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- Stage 3: preview and customise -->
+      <section class="step" data-step="3" aria-labelledby="step3Title" hidden>
+        <div class="step-head">
+          <h2 id="step3Title" tabindex="-1">Preview &amp; customise</h2>
+          <p>This is exactly how your wish will open for them.</p>
+        </div>
+
+        <fieldset>
+          <legend class="option-label">Style</legend>
+          <div class="chip-row">
+            <label class="chip"><input type="radio" name="themeQuick" value="classic" checked><span>Classic</span></label>
+            <label class="chip"><input type="radio" name="themeQuick" value="warm"><span>Warm &amp; Heartfelt</span></label>
+            <label class="chip"><input type="radio" name="themeQuick" value="fun"><span>Fun &amp; Cheerful</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset id="shapeField" hidden>
+          <legend class="option-label">Choose a shape</legend>
+          <div class="shape-grid">
+            <label class="shape-option"><input type="radio" name="shape" value="square" checked>
+              <span class="shape-tile"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="5" width="22" height="22" rx="3"/></svg>Square</span></label>
+            <label class="shape-option"><input type="radio" name="shape" value="rectangle">
+              <span class="shape-tile"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="8" width="28" height="17" rx="3"/></svg>Rectangle</span></label>
+            <label class="shape-option"><input type="radio" name="shape" value="heart">
+              <span class="shape-tile"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28C8 22 3 17.5 3 11.5 3 7.4 6.2 4.5 9.8 4.5c2.6 0 4.6 1.3 6.2 3.6 1.6-2.3 3.6-3.6 6.2-3.6 3.6 0 6.8 2.9 6.8 7 0 6-5 10.5-13 16.5z"/></svg>Heart</span></label>
+            <label class="shape-option"><input type="radio" name="shape" value="circle">
+              <span class="shape-tile"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12"/></svg>Circle</span></label>
+            <label class="shape-option"><input type="radio" name="shape" value="triangle">
+              <span class="shape-tile"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4 L29 27 L3 27Z"/></svg>Triangle</span></label>
+          </div>
+        </fieldset>
+
+        <div class="preview-frame">
+          <span class="preview-badge" aria-hidden="true">Live preview</span>
+          <div id="previewMount" aria-live="off"></div>
+        </div>
+        <div class="preview-tools">
+          <button type="button" class="btn-text" id="replayBtn">Replay the opening</button>
+        </div>
+
+        <div class="step-actions">
+          <button type="button" class="btn btn-ghost" data-prev>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.3V21h3.7L17.8 9.9l-3.7-3.7zM20.7 7a1 1 0 000-1.4l-2.3-2.3a1 1 0 00-1.4 0l-1.8 1.8 3.7 3.7z"/></svg>
+            Edit message
+          </button>
+          <button type="button" class="btn btn-primary" data-next>Looks lovely
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.2 5.3l6.7 6.7-6.7 6.7-1.4-1.4 4.3-4.3H4v-2h12.1l-4.3-4.3z"/></svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- Stage 4: generate and share -->
+      <section class="step" data-step="4" aria-labelledby="step4Title" hidden>
+        <div class="step-head">
+          <h2 id="step4Title" tabindex="-1">Wrap it up &amp; send</h2>
+          <p>We'll turn your greeting into a link you can share with anyone.</p>
+        </div>
+
+        <div class="share-summary">
+          <dl>
+            <dt>For</dt><dd id="summaryTo"></dd>
+            <dt>From</dt><dd id="summaryFrom"></dd>
+            <dt>Design</dt><dd id="summaryDesign"></dd>
+          </dl>
+        </div>
+
+        <div class="create-wrap">
+          <button type="button" class="btn btn-primary btn-lg" id="createBtn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7h-2.2A3 3 0 0012 3.8 3 3 0 006.2 7H4a1 1 0 00-1 1v3a1 1 0 001 1h1v8a1 1 0 001 1h12a1 1 0 001-1v-8h1a1 1 0 001-1V8a1 1 0 00-1-1zM15 5a1 1 0 010 2h-2a2 2 0 012-2zM9 5a2 2 0 012 2H9a1 1 0 010-2zm2 15H7v-8h4zm0-10H5V9h6zm6 10h-4v-8h4zm2-10h-6V9h6z"/></svg>
+            Create my Christmas Wish
+          </button>
+        </div>
+
+        <div class="share-result" id="shareResult" hidden>
+          <div class="ready-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.8-6.2 3.8 1.6-7L2 9.2l7.1-.6z"/></svg></div>
+          <h3 id="readyTitle" tabindex="-1">Your Christmas Wish is ready!</h3>
+          <p id="readyText">Send it and make their day.</p>
+
+          <div class="link-box">
+            <label for="shareUrl">Your greeting link</label>
+            <input id="shareUrl" type="text" readonly>
+          </div>
+
+          <div class="share-buttons">
+            <a class="btn btn-whatsapp" id="whatsappBtn" href="#" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18.2a8.2 8.2 0 01-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1112 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 01-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 00-.7.3 3 3 0 00-.9 2.2 5.2 5.2 0 001.1 2.7 11.8 11.8 0 004.5 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 001.8-1.3 2.3 2.3 0 00.2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>
+              Share on WhatsApp
+            </a>
+            <button type="button" class="btn btn-ghost" id="copyBtn">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H6a2 2 0 00-2 2v12h2V3h10zm3 4H10a2 2 0 00-2 2v14a2 2 0 002 2h9a2 2 0 002-2V7a2 2 0 00-2-2zm0 16h-9V7h9z"/></svg>
+              Copy link
+            </button>
+          </div>
+          <p class="copy-status" id="copyStatus" role="status" aria-live="polite"></p>
+
+          <div class="share-extras">
+            <a id="openLinkPreview" href="#" target="_blank" rel="noopener">See what they'll see</a>
+            <button type="button" class="btn-text" id="newWishBtn">Create another wish</button>
+          </div>
+        </div>
+
+        <div class="step-actions">
+          <button type="button" class="btn btn-ghost" data-prev>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.8 5.3L4.1 12l6.7 6.7 1.4-1.4L7.9 13H20v-2H7.9l4.3-4.3z"/></svg>
+            Back to preview
+          </button>
+        </div>
+      </section>
+    </form>
+  </section>
+
+  <!-- ===================== RECIPIENT ===================== -->
+  <section id="recipientView" class="recipient-view" hidden>
+    <div class="intro" id="recipientIntro">
+      <svg class="gift" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="18" y="50" width="84" height="58" rx="6" fill="#1f4d3a"/>
+        <rect x="12" y="36" width="96" height="20" rx="5" fill="#2a5f48"/>
+        <rect x="53" y="36" width="14" height="72" fill="#c6a15b"/>
+        <path d="M60 36 C48 18 30 18 32 30 C34 38 50 37 60 36Z" fill="#a83236"/>
+        <path d="M60 36 C72 18 90 18 88 30 C86 38 70 37 60 36Z" fill="#a83236"/>
+        <circle cx="60" cy="36" r="6" fill="#c6a15b"/>
+        <path d="M96 12l1.6 5 5 1.6-5 1.6-1.6 5-1.6-5-5-1.6 5-1.6z" fill="#c6a15b"/>
+        <path d="M20 16l1 3 3 1-3 1-1 3-1-3-3-1 3-1z" fill="#c6a15b"/>
+      </svg>
+      <p class="eyebrow">Merry Christmas</p>
+      <h1 id="recipientTitle">Someone has a little Christmas wish for you...</h1>
+      <p class="lead">Take a breath, find a cosy spot, and open it when you're ready.</p>
+      <button type="button" class="btn btn-primary btn-lg" id="openSurpriseBtn">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/></svg>
+        Open your surprise
+      </button>
+    </div>
+
+    <div class="reveal" id="recipientReveal" hidden>
+      <h1 class="sr-only">Your Christmas Wish</h1>
+      <div id="recipientMount"></div>
+      <!-- Referral invitation: stays hidden until the greeting is fully revealed -->
+      <aside class="reveal-after" id="revealAfter" aria-labelledby="referralTitle" hidden>
+        <div class="referral-card">
+          <div class="referral-ornament" aria-hidden="true">
+            <span></span>
+            <svg class="berry" viewBox="0 0 10 10"><circle cx="5" cy="5" r="5"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.8-6.2 3.8 1.6-7L2 9.2l7.1-.6z"/></svg>
+            <svg class="berry" viewBox="0 0 10 10"><circle cx="5" cy="5" r="5"/></svg>
+            <span></span>
+          </div>
+          <h2 class="referral-title" id="referralTitle">Want to make someone's Christmas special too?</h2>
+          <p class="referral-text">Write your own heartfelt wish and send it to someone you love.</p>
+          <a class="btn btn-referral" id="createOwnWishBtn" href="./">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/></svg>
+            Create your own Christmas Wish
+          </a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ===================== FALLBACK ===================== -->
+  <section id="fallbackView" class="fallback-view" aria-labelledby="fallbackTitle" hidden>
+    <div class="panel fallback-card">
+      <svg viewBox="0 0 84 84" aria-hidden="true">
+        <rect x="10" y="22" width="64" height="44" rx="5" fill="#f3e9d6" stroke="#c6a15b" stroke-width="2"/>
+        <path d="M10 24 L42 46 L74 24" fill="none" stroke="#c6a15b" stroke-width="2"/>
+        <path d="M66 8l1.5 4.5 4.5 1.5-4.5 1.5-1.5 4.5-1.5-4.5-4.5-1.5 4.5-1.5z" fill="#a83236"/>
+      </svg>
+      <h1 id="fallbackTitle">This wish seems to have lost its way</h1>
+      <p>The link may be incomplete, or part of it was cut off when it was shared. Ask the sender to send it again — or create a wish of your own for someone special.</p>
+      <a class="btn btn-primary" id="fallbackLink" href="./">Create a Christmas Wish</a>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>Christmas Wish · Made with <span class="heart" aria-label="love">♥</span> for the festive season</p>
+</footer>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================
+     Shared configuration and helpers
+     ========================================================= */
+  /* ---------------------------------------------------------
+     CONFIGURATION — EDIT AFTER HOSTING
+     Replace the placeholder below with the public address of
+     your Christmas Wish creator page, for example the address
+     where this index.html is hosted. Keep it free of any
+     greeting details (no ?to=, ?from=, ?msg= parameters).
+     While the placeholder is in place, the page falls back to
+     its own address with all greeting details removed.
+     --------------------------------------------------------- */
+  const CREATOR_URL = 'REPLACE_WITH_YOUR_CREATOR_PAGE_URL';
+  const CREATOR_URL_PLACEHOLDER = 'REPLACE_WITH_YOUR_CREATOR_PAGE_URL';
+
+  const LIMITS = { name: 40, message: 400 };
+  const PARAM_KEYS = ['to', 'from', 'msg', 'theme', 'shape'];
+  const SHAPES = ['square', 'rectangle', 'heart', 'circle', 'triangle'];
+  const SHAPE_LABELS = { square: 'Square', rectangle: 'Rectangle', heart: 'Heart', circle: 'Circle', triangle: 'Triangle' };
+  const THEMES = {
+    classic: { label: 'Classic Christmas', defaultShape: 'rectangle', greeting: (name) => `Dear ${name},` },
+    warm:    { label: 'Warm & Heartfelt',  defaultShape: 'heart',     greeting: (name) => `My dear ${name},` },
+    fun:     { label: 'Fun & Cheerful',    defaultShape: null,        greeting: (name) => `Merry Christmas, ${name}!` }
+  };
+  const OPEN_DURATION = 1450;   // ms – must match the cover animations in CSS
+  const PRE_OPEN_PAUSE = 450;   // ms – short pause showing the closed cover
+
+  const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const prefersReducedMotion = () => reducedMotionQuery.matches;
+
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+  const hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
+
+  /** The page's public address without any query string or hash. */
+  function getBaseUrl() {
+    return window.location.href.split('#')[0].split('?')[0];
+  }
+
+  /**
+   * The clean address of the greeting creator. Uses CREATOR_URL once it has
+   * been configured; any query string or hash is stripped so a personalised
+   * greeting can never be carried over to the new sender.
+   */
+  function getCreatorUrl() {
+    const configured = String(CREATOR_URL || '').trim();
+    if (configured && configured !== CREATOR_URL_PLACEHOLDER) {
+      try {
+        const url = new URL(configured, window.location.href);
+        if (url.protocol === 'http:' || url.protocol === 'https:' || url.protocol === 'file:') {
+          url.search = '';
+          url.hash = '';
+          return url.href;
+        }
+      } catch (err) {
+        /* invalid value: fall back below */
+      }
+    }
+    return getBaseUrl();
+  }
+
+  /**
+   * Cleans user or URL text: removes control characters, normalises
+   * line breaks, trims, and caps length. Never returns HTML.
+   */
+  function cleanText(value, maxLength, allowNewlines) {
+    if (typeof value !== 'string') return '';
+    let text = value.slice(0, maxLength * 4); // guard against huge inputs before regex work
+    text = text.replace(/\r\n?/g, '\n');
+    text = text.replace(/[\u0000-\u0009\u000B-\u001F\u007F\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g, (ch) => (ch === '\t' ? ' ' : ''));
+    if (allowNewlines) {
+      text = text.replace(/[ \u00A0]+\n/g, '\n').replace(/\n{3,}/g, '\n\n');
+    } else {
+      text = text.replace(/\n+/g, ' ').replace(/\s{2,}/g, ' ');
+    }
+    text = text.trim();
+    if (text.length > maxLength) {
+      text = text.slice(0, maxLength).replace(/[\uD800-\uDBFF]$/, '').trim();
+    }
+    return text;
+  }
+
+  function resolveShape(theme, funShape) {
+    if (theme === 'fun') return SHAPES.includes(funShape) ? funShape : 'square';
+    return THEMES[theme].defaultShape;
+  }
+
+  /* =========================================================
+     Reusable greeting component (used by preview AND recipient)
+     ========================================================= */
+  const ICON_STAR = '<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.8-6.2 3.8 1.6-7L2 9.2l7.1-.6z"/></svg>';
+  const ICON_SPARKLE = '<svg viewBox="0 0 24 24"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/></svg>';
+  const ICON_HEART = '<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.1 5.4 3 1.8-1.9 3.3-3 5.4-3 3.6 0 5.7 3.8 4.2 7.3C19.5 16.4 12 21 12 21z"/></svg>';
+
+  // Static, trusted decorative markup only – user text is never placed in these strings.
+  const COVER_MARKUP = {
+    envelope: `
+      <div class="env">
+        <div class="env-back"></div>
+        <div class="env-paper">${ICON_STAR}</div>
+        <div class="env-front confetti"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 0 L50 56 L100 0"/></svg></div>
+        <div class="env-flap confetti"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 0 L50 100 L100 0"/></svg></div>
+        <div class="env-seal">${ICON_STAR}</div>
+      </div>`,
+    heart: `
+      <div class="heart-cover">
+        <svg viewBox="-10 -10 220 205">
+          <g class="heart-paper">
+            <rect x="58" y="44" width="84" height="96" rx="5"/>
+            <line class="hp-line" x1="70" y1="92" x2="130" y2="92"/>
+            <line class="hp-line" x1="70" y1="104" x2="130" y2="104"/>
+            <line class="hp-line" x1="70" y1="116" x2="116" y2="116"/>
+            <path class="hp-heart" d="M100 80c-6-4.4-10-7.6-10-11.8 0-3 2.3-5.2 5-5.2 2 0 3.6 1 5 2.8 1.4-1.8 3-2.8 5-2.8 2.7 0 5 2.2 5 5.2 0 4.2-4 7.4-10 11.8z"/>
+          </g>
+          <g class="heart-half heart-left">
+            <path d="M100 180 C40 130 0 95 0 55 C0 25 25 0 55 0 C75 0 92 12 100 30 Z"/>
+            <g class="heart-dots"><circle cx="40" cy="40" r="3"/><circle cx="62" cy="70" r="2.2"/><circle cx="30" cy="80" r="2"/></g>
+          </g>
+          <g class="heart-half heart-right">
+            <path d="M100 30 C108 12 125 0 145 0 C175 0 200 25 200 55 C200 95 160 130 100 180 Z"/>
+            <g class="heart-dots"><circle cx="160" cy="40" r="3"/><circle cx="138" cy="70" r="2.2"/><circle cx="170" cy="80" r="2"/></g>
+          </g>
+          <g class="heart-seal">
+            <circle cx="100" cy="88" r="19"/>
+            <path transform="translate(88 76)" d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.8-6.2 3.8 1.6-7L2 9.2l7.1-.6z"/>
+          </g>
+        </svg>
+      </div>`,
+    circle: `
+      <div class="orb">
+        <div class="orb-inner">${ICON_STAR}</div>
+        <div class="orb-half orb-left confetti"></div>
+        <div class="orb-half orb-right confetti"></div>
+        <div class="orb-medal">${ICON_STAR}</div>
+      </div>`,
+    triangle: `
+      <div class="tri">
+        <div class="tri-base">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="50,3 97,97 3,97"/></svg>
+          <span class="tri-star">${ICON_STAR}</span>
+        </div>
+        <div class="tri-flap">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+            <polygon class="tri-face" points="50,3 97,97 3,97"/>
+            <polygon class="tri-trim" points="50,17 86,90 14,90"/>
+            <path class="tri-fold" d="M50 3 L50 97"/>
+          </svg>
+          <span class="tri-flap-star">${ICON_SPARKLE}</span>
+        </div>
+      </div>`
+  };
+
+  const ORNAMENTS = {
+    classic: `<svg viewBox="0 0 120 26"><path class="o-line" d="M4 13h40M76 13h40" fill="none" stroke-width="1.2"/><path class="o-star" transform="translate(48 1)" d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.8-6.2 3.8 1.6-7L2 9.2l7.1-.6z"/></svg>`,
+    warm: `<svg viewBox="0 0 120 26"><path class="o-line" d="M10 13h36M74 13h36" fill="none" stroke-width="1.2"/><path class="o-heart" transform="translate(48 1)" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.1 5.4 3 1.8-1.9 3.3-3 5.4-3 3.6 0 5.7 3.8 4.2 7.3C19.5 16.4 12 21 12 21z"/></svg>`,
+    fun: `<svg viewBox="0 0 120 26"><circle cx="20" cy="13" r="4" fill="#1f8a78"/><path transform="translate(34 3) scale(.85)" fill="#f6c945" d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.8-6.2 3.8 1.6-7L2 9.2l7.1-.6z"/><path transform="translate(50 0)" fill="#d6404d" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.1 5.4 3 1.8-1.9 3.3-3 5.4-3 3.6 0 5.7 3.8 4.2 7.3C19.5 16.4 12 21 12 21z"/><path transform="translate(70 3) scale(.85)" fill="#2f5fa7" d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.8-6.2 3.8 1.6-7L2 9.2l7.1-.6z"/><circle cx="100" cy="13" r="4" fill="#e8873a"/></svg>`
+  };
+
+  function coverTypeFor(shape) {
+    return shape === 'square' || shape === 'rectangle' ? 'envelope' : shape;
+  }
+
+  /** Builds a complete greeting element. User text is set with textContent only. */
+  function createWishElement(data) {
+    const wish = document.createElement('div');
+    wish.className = 'wish';
+    wish.dataset.theme = data.theme;
+    wish.dataset.shape = data.shape;
+
+    // Decorative cover (hidden from assistive tech)
+    const cover = document.createElement('div');
+    cover.className = 'wish-cover';
+    cover.setAttribute('aria-hidden', 'true');
+    const art = document.createElement('div');
+    art.className = 'cover-art';
+    art.innerHTML = COVER_MARKUP[coverTypeFor(data.shape)];
+    const caption = document.createElement('p');
+    caption.className = 'cover-caption';
+    caption.append('For ');
+    const captionName = document.createElement('span');
+    captionName.className = 'cover-name';
+    caption.append(captionName);
+    cover.append(art, caption);
+
+    // The readable rectangular letter
+    const letter = document.createElement('article');
+    letter.className = 'wish-letter';
+    letter.tabIndex = -1;
+    letter.setAttribute('aria-label', 'Your Christmas greeting');
+
+    const ornament = document.createElement('div');
+    ornament.className = 'letter-ornament';
+    ornament.setAttribute('aria-hidden', 'true');
+    ornament.innerHTML = ORNAMENTS[data.theme] || ORNAMENTS.classic;
+
+    const greeting = document.createElement('h2');
+    greeting.className = 'letter-greeting';
+    const message = document.createElement('p');
+    message.className = 'letter-message';
+    const closing = document.createElement('p');
+    closing.className = 'letter-closing';
+    closing.textContent = 'Wishing you a beautiful Christmas!';
+    const signoff = document.createElement('p');
+    signoff.className = 'letter-signoff';
+    signoff.textContent = 'With love,';
+    const sender = document.createElement('p');
+    sender.className = 'letter-sender';
+
+    letter.append(ornament, greeting, message, closing, signoff, sender);
+
+    const sparkles = document.createElement('div');
+    sparkles.className = 'wish-sparkles';
+    sparkles.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < 6; i += 1) sparkles.append(document.createElement('span'));
+
+    wish.append(cover, letter, sparkles);
+    fillWishText(wish, data);
+    return wish;
+  }
+
+  /** Updates only the text of an existing greeting element. */
+  function fillWishText(wish, data) {
+    const theme = THEMES[data.theme] || THEMES.classic;
+    $('.cover-name', wish).textContent = data.recipient;
+    $('.letter-greeting', wish).textContent = theme.greeting(data.recipient);
+    const message = $('.letter-message', wish);
+    message.textContent = data.message;
+    message.classList.toggle('is-placeholder', Boolean(data.messageIsPlaceholder));
+    const sender = $('.letter-sender', wish);
+    sender.textContent = data.sender;
+    sender.classList.toggle('is-placeholder', Boolean(data.senderIsPlaceholder));
+  }
+
+  function clearWishTimers(wish) {
+    clearTimeout(wish._pauseTimer);
+    clearTimeout(wish._openTimer);
+  }
+
+  /** Shows the closed cover (no animation running). */
+  function closeWish(wish) {
+    clearWishTimers(wish);
+    wish.classList.remove('is-open', 'is-opening');
+  }
+
+  /** Plays the cover animation, then reveals the letter. */
+  function openWish(wish, onDone) {
+    clearWishTimers(wish);
+    wish.classList.remove('is-open', 'is-opening');
+    void wish.offsetWidth; // restart CSS animations
+
+    const finish = () => {
+      wish.classList.remove('is-opening');
+      wish.classList.add('is-open');
+      if (typeof onDone === 'function') onDone();
+    };
+
+    if (prefersReducedMotion()) { finish(); return; }
+    wish.classList.add('is-opening');
+    wish._openTimer = setTimeout(finish, OPEN_DURATION);
+  }
+
+  /** Shows the closed cover briefly, then opens it. */
+  function playReveal(wish, onDone) {
+    closeWish(wish);
+    if (prefersReducedMotion()) { openWish(wish, onDone); return; }
+    wish._pauseTimer = setTimeout(() => openWish(wish, onDone), PRE_OPEN_PAUSE);
+  }
+
+  /* =========================================================
+     6. CREATOR FORM & PREVIEW LOGIC
+     ========================================================= */
+  const creatorState = {
+    theme: 'classic',
+    funShape: 'square',
+    recipient: '',
+    sender: '',
+    message: ''
+  };
+  let currentStep = 1;
+  let furthestStep = 1;
+  let lastShareSignature = '';
+
+  const els = {};
+
+  function cacheCreatorElements() {
+    els.form = $('#wishForm');
+    els.steps = $$('.step', els.form);
+    els.stepperItems = $$('#stepper li');
+    els.recipient = $('#recipientName');
+    els.sender = $('#senderName');
+    els.message = $('#messageText');
+    els.messageCount = $('#messageCount');
+    els.shapeField = $('#shapeField');
+    els.previewMount = $('#previewMount');
+    els.replayBtn = $('#replayBtn');
+    els.summaryTo = $('#summaryTo');
+    els.summaryFrom = $('#summaryFrom');
+    els.summaryDesign = $('#summaryDesign');
+    els.createBtn = $('#createBtn');
+    els.shareResult = $('#shareResult');
+    els.readyTitle = $('#readyTitle');
+    els.readyText = $('#readyText');
+    els.shareUrl = $('#shareUrl');
+    els.whatsappBtn = $('#whatsappBtn');
+    els.copyBtn = $('#copyBtn');
+    els.copyStatus = $('#copyStatus');
+    els.openLinkPreview = $('#openLinkPreview');
+    els.newWishBtn = $('#newWishBtn');
+  }
+
+  /** Cleaned values ready for display or for the share link. */
+  function getCleanGreeting() {
+    return {
+      theme: creatorState.theme,
+      shape: resolveShape(creatorState.theme, creatorState.funShape),
+      recipient: cleanText(creatorState.recipient, LIMITS.name, false),
+      sender: cleanText(creatorState.sender, LIMITS.name, false),
+      message: cleanText(creatorState.message, LIMITS.message, true)
+    };
+  }
+
+  /** Same as above, with gentle placeholders for empty fields. */
+  function getPreviewData() {
+    const data = getCleanGreeting();
+    return {
+      ...data,
+      recipient: data.recipient || 'friend',
+      sender: data.sender || 'Your name',
+      senderIsPlaceholder: !data.sender,
+      message: data.message || 'Your message will appear here as you write it…',
+      messageIsPlaceholder: !data.message
+    };
+  }
+
+  /** Re-renders the live preview. Rebuilds only when theme or shape changes. */
+  function renderPreview({ replay = false } = {}) {
+    const data = getPreviewData();
+    let wish = els.previewMount.firstElementChild;
+    const needsRebuild = !wish || wish.dataset.theme !== data.theme || wish.dataset.shape !== data.shape;
+
+    if (needsRebuild) {
+      if (wish) clearWishTimers(wish);
+      wish = createWishElement(data);
+      wish.classList.add('is-open');
+      els.previewMount.replaceChildren(wish);
+    } else {
+      fillWishText(wish, data);
+    }
+    if (replay) playReveal(wish);
+  }
+
+  function setTheme(theme) {
+    if (!hasOwn(THEMES, theme)) return;
+    creatorState.theme = theme;
+    // Keep both theme pickers (stage 1 cards and stage 3 chips) in sync
+    $$('input[name="theme"], input[name="themeQuick"]').forEach((input) => {
+      input.checked = input.value === theme;
+    });
+    els.shapeField.hidden = theme !== 'fun';
+    invalidateShareLink();
+  }
+
+  function setFunShape(shape) {
+    if (!SHAPES.includes(shape)) return;
+    creatorState.funShape = shape;
+    $$('input[name="shape"]').forEach((input) => { input.checked = input.value === shape; });
+    invalidateShareLink();
+  }
+
+  function updateCharCount() {
+    const remaining = LIMITS.message - els.message.value.length;
+    els.messageCount.textContent = `${remaining} character${remaining === 1 ? '' : 's'} left`;
+    els.messageCount.classList.toggle('is-low', remaining <= 40);
+  }
+
+  function updateStepper() {
+    els.stepperItems.forEach((item) => {
+      const step = Number(item.dataset.step);
+      const button = $('button', item);
+      item.classList.toggle('is-current', step === currentStep);
+      item.classList.toggle('is-done', step < currentStep);
+      button.disabled = step > furthestStep;
+      if (step === currentStep) button.setAttribute('aria-current', 'step');
+      else button.removeAttribute('aria-current');
+      button.setAttribute('aria-label', `Step ${step} of 4: ${$('span:last-child', button).textContent}${step === currentStep ? ' (current)' : ''}`);
+    });
+  }
+
+  function goToStep(step, { focusHeading = true } = {}) {
+    step = Math.max(1, Math.min(4, step));
+
+    // Stages 3 and 4 need a complete greeting first
+    if (step >= 3 && !validateGreetingFields({ focusFirstInvalid: currentStep === 2 })) {
+      if (currentStep !== 2) goToStep(2);
+      return;
+    }
+
+    currentStep = step;
+    furthestStep = Math.max(furthestStep, step);
+    els.steps.forEach((section) => { section.hidden = Number(section.dataset.step) !== step; });
+    updateStepper();
+
+    if (step === 3) renderPreview({ replay: true });
+    if (step === 4) updateShareSummary();
+
+    const creatorTop = $('#creatorView .stepper').getBoundingClientRect().top + window.scrollY - 12;
+    if (window.scrollY > creatorTop) {
+      window.scrollTo({ top: creatorTop, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    }
+    if (focusHeading) {
+      const heading = $(`#step${step}Title`);
+      if (heading) heading.focus({ preventScroll: true });
+    }
+  }
+
+  function updateShareSummary() {
+    const data = getCleanGreeting();
+    els.summaryTo.textContent = data.recipient;
+    els.summaryFrom.textContent = data.sender;
+    els.summaryDesign.textContent = data.theme === 'fun'
+      ? `${THEMES.fun.label} · ${SHAPE_LABELS[data.shape]}`
+      : THEMES[data.theme].label;
+    if (getShareSignature() !== lastShareSignature) hideShareResult();
+  }
+
+  function resetCreator() {
+    creatorState.recipient = '';
+    creatorState.sender = '';
+    creatorState.message = '';
+    els.recipient.value = '';
+    els.sender.value = '';
+    els.message.value = '';
+    ['recipient', 'sender', 'message'].forEach((key) => setFieldError(key, ''));
+    setTheme('classic');
+    setFunShape('square');
+    updateCharCount();
+    hideShareResult();
+    lastShareSignature = '';
+    furthestStep = 1;
+    els.previewMount.replaceChildren();
+    goToStep(1);
+  }
+
+  /** Clears any values the browser may have restored into the form. */
+  function clearRestoredFormValues() {
+    [els.recipient, els.sender, els.message].forEach((input) => { input.value = ''; });
+    creatorState.recipient = '';
+    creatorState.sender = '';
+    creatorState.message = '';
+    creatorState.theme = 'classic';
+    creatorState.funShape = 'square';
+  }
+
+  function initCreator() {
+    cacheCreatorElements();
+    showView('creatorView');
+    clearRestoredFormValues();
+
+    // Theme pickers
+    $$('input[name="theme"], input[name="themeQuick"]').forEach((input) => {
+      input.addEventListener('change', () => {
+        if (!input.checked) return;
+        setTheme(input.value);
+        if (currentStep === 3) renderPreview({ replay: true });
+      });
+    });
+
+    // Shape picker (Fun & Cheerful only)
+    $$('input[name="shape"]').forEach((input) => {
+      input.addEventListener('change', () => {
+        if (!input.checked) return;
+        setFunShape(input.value);
+        renderPreview({ replay: true });
+      });
+    });
+
+    // Text fields update state, clear errors and refresh the preview live
+    const bindField = (input, key) => {
+      input.addEventListener('input', () => {
+        creatorState[key] = input.value;
+        if (input.value.trim()) setFieldError(key, '');
+        if (key === 'message') updateCharCount();
+        invalidateShareLink();
+        if (currentStep === 3) renderPreview();
+      });
+      input.addEventListener('blur', () => {
+        // Tidy names as the user leaves the field
+        if (key !== 'message') {
+          const cleaned = cleanText(input.value, LIMITS.name, false);
+          if (cleaned !== input.value) { input.value = cleaned; creatorState[key] = cleaned; }
+        }
+      });
+    };
+    bindField(els.recipient, 'recipient');
+    bindField(els.sender, 'sender');
+    bindField(els.message, 'message');
+
+    // Navigation buttons
+    $$('[data-next]', els.form).forEach((btn) => btn.addEventListener('click', () => goToStep(currentStep + 1)));
+    $$('[data-prev]', els.form).forEach((btn) => btn.addEventListener('click', () => goToStep(currentStep - 1)));
+    $$('#stepper [data-goto]').forEach((btn) => btn.addEventListener('click', () => goToStep(Number(btn.dataset.goto))));
+
+    // Enter in a single-line field moves forward instead of reloading the page
+    els.form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (currentStep < 4) goToStep(currentStep + 1);
+    });
+
+    els.replayBtn.addEventListener('click', () => {
+      const wish = els.previewMount.firstElementChild;
+      if (wish) playReveal(wish);
+    });
+
+    els.createBtn.addEventListener('click', handleCreateWish);
+    els.copyBtn.addEventListener('click', handleCopyLink);
+    els.shareUrl.addEventListener('focus', () => els.shareUrl.select());
+    els.newWishBtn.addEventListener('click', resetCreator);
+
+    setTheme('classic');
+    setFunShape('square');
+    updateCharCount();
+    goToStep(1, { focusHeading: false });
+  }
+
+  /* =========================================================
+     7. URL GENERATION & SHARING LOGIC
+     ========================================================= */
+  function getShareSignature() {
+    const data = getCleanGreeting();
+    return JSON.stringify([data.theme, data.shape, data.recipient, data.sender, data.message]);
+  }
+
+  function buildWishUrl(data) {
+    const params = new URLSearchParams();
+    params.set('to', data.recipient);
+    params.set('from', data.sender);
+    params.set('msg', data.message);
+    params.set('theme', data.theme);
+    if (data.theme === 'fun') params.set('shape', data.shape);
+    return `${getBaseUrl()}?${params.toString()}`;
+  }
+
+  function buildWhatsAppUrl(data, wishUrl) {
+    const text = `${data.recipient}, ${data.sender} made a little Christmas wish just for you 🎄✨\n\nOpen your surprise here: ${wishUrl}`;
+    return `https://wa.me/?text=${encodeURIComponent(text)}`;
+  }
+
+  function handleCreateWish() {
+    if (!validateGreetingFields({ focusFirstInvalid: false })) {
+      goToStep(2);
+      return;
+    }
+    const data = getCleanGreeting();
+    const wishUrl = buildWishUrl(data);
+
+    els.shareUrl.value = wishUrl;
+    els.whatsappBtn.href = buildWhatsAppUrl(data, wishUrl);
+    els.openLinkPreview.href = wishUrl;
+    els.readyText.textContent = `Send it to ${data.recipient} and make their Christmas a little brighter.`;
+    setCopyStatus('', '');
+    els.shareResult.hidden = false;
+    lastShareSignature = getShareSignature();
+
+    els.readyTitle.focus({ preventScroll: true });
+    els.shareResult.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'nearest' });
+  }
+
+  function hideShareResult() {
+    if (!els.shareResult) return;
+    els.shareResult.hidden = true;
+    setCopyStatus('', '');
+  }
+
+  /** Any edit after generating makes the old link out of date. */
+  function invalidateShareLink() {
+    if (els.shareResult && !els.shareResult.hidden && getShareSignature() !== lastShareSignature) {
+      hideShareResult();
+    }
+  }
+
+  function setCopyStatus(message, type) {
+    els.copyStatus.textContent = message;
+    els.copyStatus.classList.toggle('is-success', type === 'success');
+    els.copyStatus.classList.toggle('is-error', type === 'error');
+  }
+
+  /** Older-browser fallback using a temporary textarea and execCommand. */
+  function legacyCopy(text) {
+    const temp = document.createElement('textarea');
+    temp.value = text;
+    temp.setAttribute('readonly', '');
+    temp.style.position = 'fixed';
+    temp.style.top = '-1000px';
+    temp.style.opacity = '0';
+    document.body.append(temp);
+    temp.select();
+    temp.setSelectionRange(0, text.length);
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+    temp.remove();
+    return ok;
+  }
+
+  async function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (err) {
+        /* fall through to the legacy method */
+      }
+    }
+    return legacyCopy(text);
+  }
+
+  async function handleCopyLink() {
+    const url = els.shareUrl.value;
+    if (!url) return;
+    const ok = await copyText(url);
+    if (ok) {
+      setCopyStatus('Link copied! Paste it anywhere to share your wish.', 'success');
+    } else {
+      els.shareUrl.focus();
+      els.shareUrl.select();
+      setCopyStatus("We couldn't copy automatically. The link is selected — press and hold (or Ctrl/Cmd + C) to copy it.", 'error');
+    }
+  }
+
+  /* =========================================================
+     8. RECIPIENT GREETING & REVEAL LOGIC
+     ========================================================= */
+  function initRecipient(data) {
+    showView('recipientView');
+    document.title = `A Christmas Wish for ${data.recipient}`;
+
+    const intro = $('#recipientIntro');
+    const reveal = $('#recipientReveal');
+    const mount = $('#recipientMount');
+    const after = $('#revealAfter');
+    const openBtn = $('#openSurpriseBtn');
+
+    openBtn.addEventListener('click', () => {
+      openBtn.disabled = true;
+
+      const showGreeting = () => {
+        intro.hidden = true;
+        reveal.hidden = false;
+        const wish = createWishElement(data);
+        mount.replaceChildren(wish);
+        window.scrollTo(0, 0);
+
+        playReveal(wish, () => {
+          after.hidden = false;
+          const letter = $('.wish-letter', wish);
+          if (letter) letter.focus({ preventScroll: true });
+        });
+      };
+
+      if (prefersReducedMotion()) {
+        showGreeting();
+      } else {
+        intro.classList.add('is-leaving');
+        setTimeout(showGreeting, 380);
+      }
+    }, { once: true });
+  }
+
+  /* =========================================================
+     9. VALIDATION & FALLBACK HANDLING
+     ========================================================= */
+  const FIELD_RULES = {
+    recipient: { input: '#recipientName', error: '#recipientError', wrap: '#recipientField',
+                 message: 'Please add the name of the person receiving your wish.' },
+    sender:    { input: '#senderName', error: '#senderError', wrap: '#senderField',
+                 message: "Please add your name so they know who it's from." },
+    message:   { input: '#messageText', error: '#messageError', wrap: '#messageField',
+                 message: 'Please write a short message — even one heartfelt line makes it special.' }
+  };
+
+  function setFieldError(key, message) {
+    const rule = FIELD_RULES[key];
+    $(rule.error).textContent = message;
+    $(rule.input).setAttribute('aria-invalid', message ? 'true' : 'false');
+    $(rule.wrap).classList.toggle('has-error', Boolean(message));
+  }
+
+  /** Checks all three fields. Returns true when the greeting is complete. */
+  function validateGreetingFields({ focusFirstInvalid = true } = {}) {
+    const data = getCleanGreeting();
+    let firstInvalid = null;
+    Object.keys(FIELD_RULES).forEach((key) => {
+      const isEmpty = !data[key];
+      setFieldError(key, isEmpty ? FIELD_RULES[key].message : '');
+      if (isEmpty && !firstInvalid) firstInvalid = $(FIELD_RULES[key].input);
+    });
+    if (firstInvalid && focusFirstInvalid) firstInvalid.focus();
+    return !firstInvalid;
+  }
+
+  /** Reads and validates greeting data from the URL. Returns null if unusable. */
+  function parseWishFromUrl(params) {
+    const recipient = cleanText(params.get('to'), LIMITS.name, false);
+    const sender = cleanText(params.get('from'), LIMITS.name, false);
+    const message = cleanText(params.get('msg'), LIMITS.message, true);
+    if (!recipient || !sender || !message) return null;
+
+    const rawTheme = (params.get('theme') || '').toLowerCase().slice(0, 20);
+    const theme = hasOwn(THEMES, rawTheme) ? rawTheme : 'classic';
+    const rawShape = (params.get('shape') || '').toLowerCase().slice(0, 20);
+    const shape = resolveShape(theme, rawShape);
+
+    return { recipient, sender, message, theme, shape };
+  }
+
+  function showView(id) {
+    ['creatorView', 'recipientView', 'fallbackView'].forEach((viewId) => {
+      $(`#${viewId}`).hidden = viewId !== id;
+    });
+  }
+
+  function showFallback() {
+    showView('fallbackView');
+    document.title = 'Christmas Wish — link not found';
+  }
+
+  /* ---------- Decorative snowfall ---------- */
+  function createSnow() {
+    if (prefersReducedMotion()) return;
+    const snow = $('#snow');
+    const count = window.innerWidth < 600 ? 14 : 22;
+    for (let i = 0; i < count; i += 1) {
+      const flake = document.createElement('span');
+      const size = 3 + Math.random() * 4;
+      flake.style.left = `${Math.random() * 100}%`;
+      flake.style.width = `${size}px`;
+      flake.style.height = `${size}px`;
+      flake.style.animationDuration = `${9 + Math.random() * 9}s`;
+      flake.style.animationDelay = `${-Math.random() * 15}s`;
+      flake.style.setProperty('--drift', `${(Math.random() * 60 - 30).toFixed(0)}px`);
+      snow.append(flake);
+    }
+  }
+
+  /* ---------- Start-up: decide which experience to show ---------- */
+  function init() {
+    // Every "start a new wish" link points to the clean creator page
+    const creatorUrl = getCreatorUrl();
+    ['#brandLink', '#createOwnWishBtn', '#fallbackLink'].forEach((sel) => { $(sel).href = creatorUrl; });
+    createSnow();
+
+    let params;
+    try {
+      params = new URLSearchParams(window.location.search);
+    } catch (err) {
+      showFallback();
+      return;
+    }
+
+    const looksLikeWish = PARAM_KEYS.some((key) => params.has(key));
+    if (!looksLikeWish) {
+      initCreator();
+      return;
+    }
+
+    const wish = parseWishFromUrl(params);
+    if (wish) initRecipient(wish);
+    else showFallback();
+  }
+
+  init();
+
+  // If the browser restores the creator from its back/forward cache,
+  // start over so no earlier greeting details reappear.
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted && !$('#creatorView').hidden && els.form) resetCreator();
+  });
+})();
+</script>
+</body>
+</html>
